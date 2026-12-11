@@ -4,7 +4,7 @@ Only HTML5 Version for streaming.
 </br>
 Most support popular.
 </br>
-Audio formats (MP3, MP4, AAC, Wave).
+Audio formats (MP3, MP4, AAC,AAC+, Wave).
 ====================================
 </br>
 This is Small Web Player Plugin for jPlayer.
