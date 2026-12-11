@@ -7,8 +7,8 @@
  * Author: Tom Jonson.
  * Licensed under the Apache License 2.0.
  * https://github.com/TomJonson/html5-Audio-Player/blob/master/LICENSE
- * Version: 5.27.678
- * Date: 26.10.2026
+ * Version: 5.27.690
+ * Date: 04.12.2026
  * WebSite (https://github.com/TomJonson/html5-Audio-Player)
  */
 var jPlayerAndroidFix = (function ($) {
@@ -48,13 +48,10 @@ var jPlayerAndroidFix = (function ($) {
                 this.player.on($.jPlayer.event.ended, (event) => {
                     if (this.endedFix) {
                         this.endedFix = false;
-                        var remaining =
-                            event.jPlayer.status.duration -
-                            event.jPlayer.status.currentTime;
+                        var remaining = event.jPlayer.status.duration - event.jPlayer.status.currentTime;
 
                         if (
-                            event.jPlayer.status.currentTime === 0 ||
-                            remaining < 1
+                            event.jPlayer.status.currentTime === 0 || remaining < 1
                         ) {
                             // Trigger the ended event from inside jplayer instance.
                             setTimeout(() => {
@@ -77,10 +74,7 @@ var jPlayerAndroidFix = (function ($) {
             this.jPlayer = this.player.data("jPlayer");
 
             // Store the real cssSelectorAncestor being used.
-            this.cssSelectorAncestor = this.player.jPlayer(
-                "option",
-                "cssSelectorAncestor"
-            );
+            this.cssSelectorAncestor = this.player.jPlayer("option", "cssSelectorAncestor");
 
             // Apply Android fixes.
             this.resetAndroid();
@@ -163,9 +157,7 @@ $(document).ready(function () {
 
     const updateTimer = (event) => {
         const { currentTime } = event.jPlayer.status;
-        $(".jtimer").text(
-            $.jPlayer.convertTime(currentTime > 0 ? currentTime : 0)
-        );
+        $(".jtimer").text($.jPlayer.convertTime(currentTime > 0 ? currentTime : 0));
     };
 
     // Bind timeupdate once instead of re-binding on every play event.
@@ -180,10 +172,7 @@ $(document).ready(function () {
         isPlaying = false;
         $("#aPlayPause").css("background-position", PAUSE_POSITION);
 
-        if (
-            event.jPlayer.status.currentTime === 0 ||
-            event.jPlayer.status.ended
-        ) {
+        if (event.jPlayer.status.currentTime === 0 || event.jPlayer.status.ended) {
             $(".jtimer").text("00:00");
         }
     });
@@ -277,12 +266,24 @@ $("#aPlayPause").click(playStop);
             const { left } = $volume.offset();
             calculateFromMouse(event.pageX - left);
 
-            $(document)
-                .on("mousemove.vol", (moveEvent) => {
+            $(document).on("mousemove.vol", (moveEvent) => {
                     const { left: currentLeft } = $volume.offset();
                     calculateFromMouse(moveEvent.pageX - currentLeft);
-                })
-                .on("mouseup.vol", () => {
+                }).on("mouseup.vol", () => {
+                    $(document).off("mousemove.vol mouseup.vol");
+                });
+
+            return false;
+        });
+
+        $volume.on("mouseup.vol", (event) => {
+            const { right } = $volume.offset();
+            calculateFromMouse(event.pageX - right);
+
+            $(document).on("mouseup.vol", (moveEvent) => {
+                    const { right: currentRight } = $volume.offset();
+                    calculateFromMouse(moveEvent.pageX - currentRight);
+                }).on("mouseup.vol", () => {
                     $(document).off("mousemove.vol mouseup.vol");
                 });
 
@@ -327,14 +328,17 @@ const touchHandler = (event) => {
         view: window,
         detail: 1,
         screenX: touch.screenX,
-        screenY: touch.screenY,
+        //screenY: touch.screenY,
         clientX: touch.clientX,
-        clientY: touch.clientY,
+        //clientY: touch.clientY,
         button: 0
     });
 
     const handled = target.dispatchEvent(simulatedEvent);
     if (!handled && type === "mousedown") {
+        event.preventDefault();
+    }
+    if (!handled && type === "mouseup") {
         event.preventDefault();
     }
 };
